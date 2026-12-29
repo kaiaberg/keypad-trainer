@@ -31,6 +31,11 @@ function save() {
 let state = practice.loadState(read());
 if (!TITLES[state.mode]) state.mode = 'convert';
 
+/** Whether digits are answered on a plain number row, with no letters. */
+const onRow = () => state.layout === 'row' && (state.mode === 'letters' || state.mode === 'words');
+/** Letter scores and word level for the layout in use. */
+const track = () => (onRow() ? state.row : state);
+
 // ---- Current question ----
 
 let target = '';      // a letter, a word or a digit, depending on the mode
@@ -61,7 +66,11 @@ for (const letter of LETTERS) {
   $('alphabet').append(tiles[letter]);
 }
 
+function clearWrong() {
+  for (const node of document.querySelectorAll('.wrong')) node.classList.remove('wrong');
+}
 function animate(node, name) {
+  clearWrong();
   node.classList.remove('hit', 'wrong');
   void node.offsetWidth; // restart the animation
   node.classList.add(name);
@@ -71,15 +80,17 @@ function animate(node, name) {
 // ---- Drawing ----
 
 function drawKeys() {
+  const row = onRow();
+  $('keypad').classList.toggle('number-row', row);
   for (const [digit, key] of Object.entries(keys)) {
-    const score = practice.keyScore(state.letters, digit);
+    const score = practice.keyScore(track().letters, digit);
     const answering = missed && !finished && digit === currentDigit();
     const opacity = state.mode === 'convert' || answering ? 1 : practice.hintOpacity(state.hints, score);
     key.style.setProperty('--mastery', Math.round(score * 100));
     key.querySelector('small').style.opacity = opacity;
     key.classList.toggle('answer', answering);
     key.classList.remove('used', 'last');
-    const letters = KEYS[digit] && opacity > 0 ? `, ${[...KEYS[digit].toUpperCase()].join(' ')}` : '';
+    const letters = KEYS[digit] && opacity > 0 && !row ? `, ${[...KEYS[digit].toUpperCase()].join(' ')}` : '';
     key.setAttribute('aria-label', digit + letters);
     key.disabled = state.mode === 'convert';
   }
@@ -119,13 +130,19 @@ function drawQuestion() {
 function draw() {
   const { mode } = state;
   document.body.className = mode;
+  const hasLayouts = mode === 'letters' || mode === 'words';
   $('title').textContent = TITLES[mode];
+  $('title').classList.toggle('sr-only', hasLayouts);
+  $('layout').hidden = !hasLayouts;
+  for (const button of $('layout').children) {
+    button.setAttribute('aria-pressed', button.dataset.layout === state.layout);
+  }
   $('convert').hidden = mode !== 'convert';
   $('question').hidden = mode === 'convert';
   $('keypad').hidden = mode === 'reverse';
   $('alphabet').hidden = mode !== 'reverse';
   $('hints').textContent = HINT_LABELS[state.hints];
-  $('hints').hidden = mode === 'convert' || mode === 'reverse';
+  $('hints').hidden = !hasLayouts || onRow();
   $('skip').textContent = mode === 'convert' ? 'Clear' : 'Skip';
   $('actions').style.justifyContent = $('hints').hidden ? 'flex-end' : '';
   for (const button of document.querySelectorAll('nav button')) {
@@ -140,6 +157,7 @@ function draw() {
 
 function ask() {
   clearTimeout(timer);
+  clearWrong();
   const previous = target;
   position = 0;
   mistakes = 0;
@@ -147,10 +165,10 @@ function ask() {
   finished = false;
   found = new Set();
   target = '';
-  if (state.mode === 'letters') target = practice.pickByScore(state.letters, previous);
+  if (state.mode === 'letters') target = practice.pickByScore(track().letters, previous);
   if (state.mode === 'reverse') target = practice.pickByScore(state.digits, previous);
   if (state.mode === 'words') {
-    target = practice.pickWord(state, WORDS, previous);
+    target = practice.pickWord(track(), WORDS, state.customWords, previous);
     $('slots').replaceChildren(...[...target].map(() => el('i')));
   }
   startedAt = performance.now();
@@ -185,12 +203,12 @@ function tapDigit(digit) {
   if (finished || !currentDigit()) return;
   const letter = target[position];
   if (digit !== currentDigit()) {
-    miss(state.letters, letter, keys[digit], `No, ${letter} is on ${currentDigit()}`);
+    miss(track().letters, letter, keys[digit], `No, ${letter} is on ${currentDigit()}`);
     drawKeys();
     return;
   }
   const inWord = state.mode === 'words';
-  grade(state.letters, letter, SLOW_MS[state.mode] + (inWord && position === 0 ? READING_MS : 0));
+  grade(track().letters, letter, SLOW_MS[state.mode] + (inWord && position === 0 ? READING_MS : 0));
   animate(keys[digit], 'hit');
   if (inWord) {
     const slot = $('slots').children[position];
@@ -204,7 +222,7 @@ function tapDigit(digit) {
     drawQuestion();
   } else if (inWord) {
     finished = true;
-    Object.assign(state, practice.finishWord(state, mistakes));
+    Object.assign(track(), practice.finishWord(track(), mistakes));
     drawQuestion();
     timer = setTimeout(ask, 900); // leave time to look at the digits
   } else {
@@ -238,6 +256,13 @@ for (const button of document.querySelectorAll('nav button')) {
     ask();
   });
 }
+for (const button of $('layout').children) {
+  button.addEventListener('click', () => {
+    state.layout = button.dataset.layout;
+    save();
+    ask();
+  });
+}
 $('hints').addEventListener('click', () => {
   const modes = practice.HINT_MODES;
   state.hints = modes[(modes.indexOf(state.hints) + 1) % modes.length];
@@ -262,8 +287,8 @@ $('custom').addEventListener('input', () => {
 $('settings').addEventListener('close', ask);
 $('reset').addEventListener('click', () => {
   if (!confirm('Reset your progress? Your own words are kept.')) return;
-  const { customWords, hints, mode } = state;
-  state = practice.loadState({ customWords, hints, mode });
+  const { customWords, hints, mode, layout } = state;
+  state = practice.loadState({ customWords, hints, mode, layout });
   save();
   draw();
 });

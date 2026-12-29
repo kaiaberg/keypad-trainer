@@ -11,9 +11,10 @@ Learn which letters live on which phone keypad digit, until you can spell words 
 - **Convert**: type a word and see its digits.
 - **Letters**: see a letter, tap its key.
 - **Words**: see a word, tap it out. Words get longer after four in a row without mistakes.
+- **Number row**: a switch in Letters and Words that swaps the keypad for a plain row of digits with no letters, for when you only have a standard keyboard. It keeps its own progress and word level.
 - **Reverse**: see a digit, pick its letters.
 
-The letters on each key fade as you learn them and return if you slip. The ring around a key shows how well you know it. Letters you miss or answer slowly come up more often.
+The letters on each key fade as you learn them and return if you slip. The ring around a key (or the bar under it, on the number row) shows how well you know it. Letters you miss or answer slowly come up more often.
 
 Progress and your own words are stored only in your browser.
 

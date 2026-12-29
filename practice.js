@@ -9,6 +9,7 @@ const HINT_FADES_FROM = 0.4;
 const HINT_GONE_AT = 0.8;
 
 export const HINT_MODES = ['auto', 'show', 'hide'];
+export const LAYOUTS = ['pad', 'row'];
 
 const isFraction = (v) => typeof v === 'number' && v >= 0 && v <= 1;
 
@@ -17,11 +18,16 @@ export function loadState(saved) {
   const s = saved && typeof saved === 'object' ? saved : {};
   const scores = (names, from) =>
     Object.fromEntries(names.map((n) => [n, isFraction(from?.[n]) ? from[n] : 0]));
+  const track = (t) => ({
+    letters: scores([...LETTERS], t?.letters),
+    level: Number.isInteger(t?.level) ? Math.min(MAX_LEVEL, Math.max(MIN_LEVEL, t.level)) : MIN_LEVEL,
+    cleanWords: Number.isInteger(t?.cleanWords) && t.cleanWords > 0 ? t.cleanWords : 0,
+  });
   return {
-    letters: scores([...LETTERS], s.letters),
+    ...track(s), // progress on the keypad
+    row: track(s.row), // progress on the number row, a separate skill
     digits: scores(Object.keys(KEYS), s.digits),
-    level: Number.isInteger(s.level) ? Math.min(MAX_LEVEL, Math.max(MIN_LEVEL, s.level)) : MIN_LEVEL,
-    cleanWords: Number.isInteger(s.cleanWords) && s.cleanWords > 0 ? s.cleanWords : 0,
+    layout: LAYOUTS.includes(s.layout) ? s.layout : 'pad',
     hints: HINT_MODES.includes(s.hints) ? s.hints : 'auto',
     customWords: Array.isArray(s.customWords) ? parseWords(s.customWords.join(' ')) : [],
     mode: typeof s.mode === 'string' ? s.mode : 'convert',
@@ -63,15 +69,15 @@ export function pickWeighted(items, weightOf, previous, random = Math.random) {
 export const pickByScore = (scores, previous, random) =>
   pickWeighted(Object.keys(scores), (k) => 1.08 - scores[k], previous, random);
 
-export function pickWord(state, words, previous, random) {
-  const custom = new Set(state.customWords);
+export function pickWord({ level, letters }, words, customWords, previous, random) {
+  const custom = new Set(customWords);
   const pool = [...new Set([
-    ...words.filter((w) => w.length === state.level || w.length === state.level - 1),
+    ...words.filter((w) => w.length === level || w.length === level - 1),
     ...custom,
   ])];
   const weight = (w) => {
-    const weakness = [...w].reduce((sum, l) => sum + 1.08 - state.letters[l], 0) / w.length;
-    return weakness * (custom.has(w) ? 3 : w.length === state.level ? 2 : 1);
+    const weakness = [...w].reduce((sum, l) => sum + 1.08 - letters[l], 0) / w.length;
+    return weakness * (custom.has(w) ? 3 : w.length === level ? 2 : 1);
   };
   return pickWeighted(pool, weight, previous, random);
 }

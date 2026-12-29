@@ -32,6 +32,9 @@ button {
 }
 header { display: flex; justify-content: space-between; align-items: center; }
 h1 { font-size: 17px; font-weight: 600; padding-left: 12px; }
+#layout { display: flex; margin: 4px 0; padding: 3px; background: rgb(40 0 40 / .28); border-radius: 25px; }
+#layout button { padding: 0 min(14px, 3vw); white-space: nowrap; font-size: 15px; border-radius: 22px; }
+#layout [aria-pressed="true"] { background: rgb(255 255 255 / .24); font-weight: 600; }
 main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
 /* Convert */
@@ -103,6 +106,16 @@ button.key:active { background: rgb(255 210 235 / .6); }
   .key small { font-size: 12px; }
   .key small:empty { display: none; }
   .key::before { content: none; }
+}
+
+/* Number row: like the digits on a standard keyboard, with no letters */
+#keypad.number-row { width: 100%; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+.number-row .key { grid-column: auto; width: 100%; height: min(60px, 80cqh); border-radius: 9px; }
+.number-row .key b { font-size: 24px; }
+.number-row .key small { display: none; }
+.number-row .key::before { /* progress bar */
+  content: ""; inset: auto 0 -8px; height: 3px; border-radius: 2px; mask: none; -webkit-mask: none;
+  background: linear-gradient(90deg, #fff calc(var(--mastery) * 1%), transparent 0);
 }
 
 /* Reverse */
