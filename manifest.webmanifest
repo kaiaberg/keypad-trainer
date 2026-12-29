@@ -1,0 +1,9 @@
+{
+  "name": "Keypad Trainer",
+  "short_name": "Keypad",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#84745c",
+  "theme_color": "#84745c",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}

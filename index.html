@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Keypad Trainer</title>
+<meta name="description" content="Learn which letters live on which phone keypad digit.">
+<meta name="theme-color" content="#84745c">
+<meta name="apple-mobile-web-app-title" content="Keypad">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1 id="title"></h1>
+    <button id="open-settings" type="button">Settings</button>
+  </header>
+
+  <main>
+    <section id="convert">
+      <input id="text" type="text" placeholder="Type a word" aria-label="Word to convert" maxlength="200"
+        autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+      <div id="output" aria-live="polite"></div>
+    </section>
+    <section id="question" hidden>
+      <div id="prompt"></div>
+      <div id="slots" aria-hidden="true"></div>
+    </section>
+    <p id="status" class="sr-only" role="status"></p>
+    <div id="pad-area">
+      <div id="keypad"></div>
+      <div id="alphabet" hidden></div>
+    </div>
+  </main>
+
+  <div id="actions">
+    <button id="hints" type="button"></button>
+    <button id="skip" type="button">Skip</button>
+  </div>
+
+  <nav aria-label="Mode">
+    <button type="button" data-mode="convert">Convert</button>
+    <button type="button" data-mode="letters">Letters</button>
+    <button type="button" data-mode="words">Words</button>
+    <button type="button" data-mode="reverse">Reverse</button>
+  </nav>
+</div>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <form method="dialog">
+    <h2 id="settings-title">Settings</h2>
+    <label for="custom">Your own practice words</label>
+    <textarea id="custom" rows="4" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="custom-note"></textarea>
+    <p id="custom-note">Separate words with spaces. They are mixed into Words practice and saved only in this browser, along with your progress.</p>
+    <div class="row">
+      <button id="reset" type="button">Reset progress</button>
+      <button class="primary">Done</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>
