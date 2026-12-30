@@ -2,6 +2,8 @@
 
 Learn which letters live on which phone keypad digit, until you can spell words as numbers without looking.
 
+**Try it: https://kaiaberg.github.io/keypad-trainer/**
+
 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 |---|---|---|---|---|---|---|---|
 | ABC | DEF | GHI | JKL | MNO | PQRS | TUV | WXYZ |

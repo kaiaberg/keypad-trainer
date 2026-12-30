@@ -95,10 +95,14 @@ function drawKeys() {
   }
 }
 
+const convertedDigits = () =>
+  convert($('text').value).map((word) => word.map((c) => c.digit).join('')).join(' ');
+
 function drawConversion() {
   const words = convert($('text').value);
   $('copy').disabled = !$('text').value;
-  $('copy').classList.remove('copied');
+  $('copy-digits').disabled = !words.length;
+  for (const button of document.querySelectorAll('.copy')) button.classList.remove('copied');
   // Digits can stand for several letters, which are stacked in a column.
   const stacked = words.flat().some(({ letters }) => letters.length > 1);
   $('output').classList.toggle('stacked', stacked);
@@ -286,25 +290,35 @@ $('skip').addEventListener('click', () => {
 });
 // Tapping a key must not close the on-screen keyboard: the layout would jump
 // under the finger and the tap would be lost.
-for (const id of ['keypad', 'copy']) {
+for (const id of ['keypad', 'copy', 'copy-digits']) {
   $(id).addEventListener('mousedown', (e) => e.preventDefault());
 }
-let copiedTimer;
-$('copy').addEventListener('click', async () => {
-  const text = $('text').value;
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    $('text').select(); // copying was refused, so leave the text ready to copy by hand
-    $('status').textContent = 'Could not copy';
-    return;
-  }
-  $('status').textContent = 'Copied';
-  if ($('text').value !== text) return; // edited meanwhile
-  $('copy').classList.add('copied');
-  clearTimeout(copiedTimer);
-  copiedTimer = setTimeout(() => $('copy').classList.remove('copied'), 1500);
-});
+const COPY_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true">
+  <g class="icon-copy"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15A1.5 1.5 0 0 1 4 13.5V6.5A2.5 2.5 0 0 1 6.5 4H13.5A1.5 1.5 0 0 1 15 5.5"/></g>
+  <path class="icon-done" d="M5 12.5l4.5 4.5L19 7.5"/>
+</svg>`;
+function setUpCopy(button, getText, onRefused) {
+  let copiedTimer;
+  button.innerHTML = COPY_ICON;
+  button.addEventListener('click', async () => {
+    const text = getText();
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      onRefused();
+      $('status').textContent = 'Could not copy';
+      return;
+    }
+    $('status').textContent = 'Copied';
+    if (getText() !== text) return; // edited meanwhile
+    button.classList.add('copied');
+    clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(() => button.classList.remove('copied'), 1500);
+  });
+}
+// If copying is refused, leave the text ready to copy by hand, or shake the button.
+setUpCopy($('copy'), () => $('text').value, () => $('text').select());
+setUpCopy($('copy-digits'), convertedDigits, () => animate($('copy-digits'), 'wrong'));
 $('delete').addEventListener('click', () => {
   $('text').value = [...$('text').value].slice(0, -1).join('');
   drawConversion();
@@ -353,3 +367,5 @@ viewport?.addEventListener('scroll', fit);
 $('text').addEventListener('blur', fit);
 
 ask();
+
+navigator.serviceWorker?.register('sw.js').catch(() => { /* updates then just arrive later */ });

@@ -31,6 +31,9 @@ button {
   padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
 }
 header { display: flex; justify-content: space-between; align-items: center; }
+#links { display: flex; }
+#links a, #links button { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; color: inherit; }
+#links svg { width: 24px; height: 24px; }
 h1 { font-size: 17px; font-weight: 600; padding-left: 12px; }
 #layout { display: flex; margin: 4px 0; padding: 3px; background: rgb(40 0 40 / .28); border-radius: 25px; }
 #layout button { padding: 0 min(14px, 3vw); white-space: nowrap; font-size: 15px; border-radius: 22px; }
@@ -43,24 +46,26 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   flex: 1; min-width: 0; height: 52px; padding: 0 18px; font-size: 22px; text-align: center;
   background: var(--glass); border: 1px solid var(--edge); border-radius: 26px;
 }
-#copy {
+.copy {
   flex: none; width: 52px; height: 52px; padding: 0; display: grid; place-items: center;
   background: var(--glass); border: 1px solid var(--edge); border-radius: 50%;
 }
-#copy svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-#copy:disabled { opacity: .45; cursor: default; }
-#copy:active:enabled { background: rgb(255 210 235 / .6); }
-#copy .icon-done, #copy.copied .icon-copy { display: none; }
-#copy.copied .icon-done { display: inline; }
-#copy.copied { background: #fff; color: #6d2257; }
+.copy svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.copy:disabled { opacity: .45; cursor: default; }
+.copy:active:enabled { background: rgb(255 210 235 / .6); }
+.copy .icon-done, .copy.copied .icon-copy { display: none; }
+.copy.copied .icon-done { display: inline; }
+.copy.copied { background: #fff; color: #6d2257; }
 #text::placeholder { color: var(--soft); }
+#result { display: flex; align-items: flex-end; gap: 8px; margin-top: 8px; }
 #output {
+  flex: 1; min-width: 0;
   --line: 18px; /* one letter in a column of up to four */
-  height: calc(4 * var(--line) + 34px); margin-top: 8px; overflow-y: auto; display: flex; flex-wrap: wrap;
+  height: calc(4 * var(--line) + 34px); overflow-y: auto; display: flex; flex-wrap: wrap;
   justify-content: center; align-content: safe center; gap: 4px 18px;
 }
 .word { display: flex; flex-wrap: wrap; justify-content: center; }
-.pair { width: 26px; text-align: center; }
+.pair { width: 23px; text-align: center; }
 .pair small { display: flex; flex-direction: column; font-size: 14px; line-height: var(--line); font-weight: 600; color: var(--soft); text-transform: uppercase; }
 .stacked small { height: calc(4 * var(--line)); justify-content: flex-end; }
 .pair b { display: block; font-size: 28px; font-weight: 400; line-height: 1.1; }
