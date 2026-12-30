@@ -26,8 +26,16 @@
 
   <main>
     <section id="convert">
-      <input id="text" type="text" placeholder="Type or tap digits" aria-label="Word or digits to convert" maxlength="200"
-        autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+      <div id="entry">
+        <input id="text" type="text" placeholder="Type or tap digits" aria-label="Word or digits to convert" maxlength="200"
+          autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+        <button id="copy" type="button" aria-label="Copy text">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <g class="icon-copy"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15A1.5 1.5 0 0 1 4 13.5V6.5A2.5 2.5 0 0 1 6.5 4H13.5A1.5 1.5 0 0 1 15 5.5"/></g>
+            <path class="icon-done" d="M5 12.5l4.5 4.5L19 7.5"/>
+          </svg>
+        </button>
+      </div>
       <div id="output" aria-live="polite"></div>
     </section>
     <section id="question" hidden>

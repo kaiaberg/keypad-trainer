@@ -38,10 +38,21 @@ h1 { font-size: 17px; font-weight: 600; padding-left: 12px; }
 main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
 /* Convert */
+#entry { display: flex; gap: 8px; }
 #text {
-  width: 100%; height: 52px; padding: 0 18px; font-size: 22px; text-align: center;
+  flex: 1; min-width: 0; height: 52px; padding: 0 18px; font-size: 22px; text-align: center;
   background: var(--glass); border: 1px solid var(--edge); border-radius: 26px;
 }
+#copy {
+  flex: none; width: 52px; height: 52px; padding: 0; display: grid; place-items: center;
+  background: var(--glass); border: 1px solid var(--edge); border-radius: 50%;
+}
+#copy svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#copy:disabled { opacity: .45; cursor: default; }
+#copy:active:enabled { background: rgb(255 210 235 / .6); }
+#copy .icon-done, #copy.copied .icon-copy { display: none; }
+#copy.copied .icon-done { display: inline; }
+#copy.copied { background: #fff; color: #6d2257; }
 #text::placeholder { color: var(--soft); }
 #output {
   --line: 18px; /* one letter in a column of up to four */

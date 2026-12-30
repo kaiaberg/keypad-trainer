@@ -97,6 +97,8 @@ function drawKeys() {
 
 function drawConversion() {
   const words = convert($('text').value);
+  $('copy').disabled = !$('text').value;
+  $('copy').classList.remove('copied');
   // Digits can stand for several letters, which are stacked in a column.
   const stacked = words.flat().some(({ letters }) => letters.length > 1);
   $('output').classList.toggle('stacked', stacked);
@@ -284,7 +286,25 @@ $('skip').addEventListener('click', () => {
 });
 // Tapping a key must not close the on-screen keyboard: the layout would jump
 // under the finger and the tap would be lost.
-$('keypad').addEventListener('mousedown', (e) => e.preventDefault());
+for (const id of ['keypad', 'copy']) {
+  $(id).addEventListener('mousedown', (e) => e.preventDefault());
+}
+let copiedTimer;
+$('copy').addEventListener('click', async () => {
+  const text = $('text').value;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    $('text').select(); // copying was refused, so leave the text ready to copy by hand
+    $('status').textContent = 'Could not copy';
+    return;
+  }
+  $('status').textContent = 'Copied';
+  if ($('text').value !== text) return; // edited meanwhile
+  $('copy').classList.add('copied');
+  clearTimeout(copiedTimer);
+  copiedTimer = setTimeout(() => $('copy').classList.remove('copied'), 1500);
+});
 $('delete').addEventListener('click', () => {
   $('text').value = [...$('text').value].slice(0, -1).join('');
   drawConversion();
