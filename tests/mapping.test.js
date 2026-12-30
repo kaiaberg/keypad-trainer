@@ -18,6 +18,13 @@ test('converts words to digits', () => {
   assert.equal(digits('good'), digits('home'));
 });
 
+test('digits list every letter they could be', () => {
+  const letters = (text) => convert(text)[0].map((c) => c.letters);
+  assert.deepEqual(letters('27'), ['abc', 'pqrs']);
+  assert.deepEqual(letters('10'), ['', '']);
+  assert.deepEqual(letters('Hi5'), ['h', 'i', 'jkl']);
+});
+
 test('handles accents, punctuation, digits and empty input', () => {
   assert.equal(digits('Café'), '2233');
   assert.equal(digits('smørbrød'), '76672763');

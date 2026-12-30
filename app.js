@@ -6,7 +6,7 @@ const STORAGE_KEY = 'keypad-trainer';
 const SLOW_MS = { letters: 2500, words: 2000, reverse: 5000 };
 const READING_MS = 1000; // extra time for the first letter of a word
 const TITLES = {
-  convert: 'Word to digits',
+  convert: 'Words and digits',
   letters: 'Which key is it on?',
   words: 'Spell it in digits',
   reverse: 'Which letters are on it?',
@@ -92,16 +92,18 @@ function drawKeys() {
     key.classList.remove('used', 'last');
     const letters = KEYS[digit] && opacity > 0 && !row ? `, ${[...KEYS[digit].toUpperCase()].join(' ')}` : '';
     key.setAttribute('aria-label', digit + letters);
-    key.disabled = state.mode === 'convert';
   }
 }
 
 function drawConversion() {
   const words = convert($('text').value);
+  // Digits can stand for several letters, which are stacked in a column.
+  const stacked = words.flat().some(({ letters }) => letters.length > 1);
+  $('output').classList.toggle('stacked', stacked);
   $('output').replaceChildren(...words.map((word) =>
-    el('div', { className: 'word' }, ...word.map(({ char, digit }) =>
+    el('div', { className: 'word' }, ...word.map(({ letters, digit }) =>
       el('div', { className: 'pair' },
-        el('small', { textContent: char }),
+        el('small', {}, ...[...letters].map((l) => el('span', { textContent: l }))),
         el('b', { textContent: digit }))))));
   $('output').scrollTop = $('output').scrollHeight;
   drawKeys();
@@ -144,7 +146,7 @@ function draw() {
   $('hints').textContent = HINT_LABELS[state.hints];
   $('hints').hidden = !hasLayouts || onRow();
   $('skip').textContent = mode === 'convert' ? 'Clear' : 'Skip';
-  $('actions').style.justifyContent = $('hints').hidden ? 'flex-end' : '';
+  $('delete').hidden = mode !== 'convert';
   for (const button of document.querySelectorAll('nav button')) {
     if (button.dataset.mode === mode) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
@@ -200,6 +202,13 @@ function miss(scores, name, node, message) {
 }
 
 function tapDigit(digit) {
+  if (state.mode === 'convert') {
+    const field = $('text');
+    if (field.value.length < field.maxLength) field.value += digit;
+    drawConversion();
+    animate(keys[digit], 'hit');
+    return;
+  }
   if (finished || !currentDigit()) return;
   const letter = target[position];
   if (digit !== currentDigit()) {
@@ -272,6 +281,13 @@ $('hints').addEventListener('click', () => {
 $('skip').addEventListener('click', () => {
   if (state.mode === 'convert') $('text').value = '';
   ask();
+});
+// Tapping a key must not close the on-screen keyboard: the layout would jump
+// under the finger and the tap would be lost.
+$('keypad').addEventListener('mousedown', (e) => e.preventDefault());
+$('delete').addEventListener('click', () => {
+  $('text').value = [...$('text').value].slice(0, -1).join('');
+  drawConversion();
 });
 $('text').addEventListener('input', drawConversion);
 $('text').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });

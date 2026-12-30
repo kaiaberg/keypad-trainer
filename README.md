@@ -8,7 +8,7 @@ Learn which letters live on which phone keypad digit, until you can spell words 
 
 ## Modes
 
-- **Convert**: type a word and see its digits.
+- **Convert**: type a word to see its digits, or tap digits to see every letter each one could be. You can mix both.
 - **Letters**: see a letter, tap its key.
 - **Words**: see a word, tap it out. Words get longer after four in a row without mistakes.
 - **Number row**: a switch in Letters and Words that swaps the keypad for a plain row of digits with no letters, for when you only have a standard keyboard. It keeps its own progress and word level.

@@ -25,8 +25,9 @@ export function normalise(text) {
 }
 
 /**
- * Convert text to digits, one array per word: [[{ char, digit }, …], …].
- * Digits stand for themselves; punctuation is dropped.
+ * Convert text to digits, one array per word: [[{ digit, letters }, …], …].
+ * A letter gives itself as `letters`; a digit gives every letter it could be.
+ * Punctuation is dropped.
  */
 export function convert(text) {
   return normalise(text)
@@ -34,6 +35,9 @@ export function convert(text) {
     .map((word) =>
       [...word]
         .filter((c) => /[a-z0-9]/.test(c))
-        .map((char) => ({ char, digit: digitFor(char) ?? char })))
+        .map((char) => {
+          const digit = digitFor(char);
+          return digit ? { digit, letters: char } : { digit: char, letters: KEYS[char] ?? '' };
+        }))
     .filter((word) => word.length);
 }
